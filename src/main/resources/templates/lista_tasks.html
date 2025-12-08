@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Lista de Tarefas</title>
+</head>
+<body>
+    <h1>Minhas Tarefas</h1>
+    
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Título</th>
+                <th>Descricao</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="task : ${listaTasks}">
+                <td th:text="${task.id}">1</td>
+                <td th:text="${task.title}">Título Exemplo</td>
+                <td th:text="${task.description}">Descrição Exemplo </td>
+                <td th:text="${task.completed} ? 'Concluída' : 'Pendente'">Status</td>
+            </tr>
+        </tbody>
+    </table>
+    
+    <hr>
+    <h2>Rotas da API</h2>
+    <ul>
+        <li><strong>GET</strong> <a href="/tasks">/tasks</a> - Lista todas as tarefas</li>
+        <li><strong>GET</strong> <a href="/tasks/1">/tasks/{id}</a> - Obtém uma tarefa pelo ID</li>
+        <li><strong>GET</strong> <a href="/tasks/completed?completed=0">/tasks/completed</a> - Lista todas as tarefas completas podendo receber o parâmetro completed=0 para listar as incompletas</li>
+        <li><strong>POST</strong> /tasks - Cria uma nova tarefa</li>
+        <li><strong>PATCH</strong> /tasks/{id} - Atualiza uma tarefa</li>
+        <li><strong>PATCH</strong> /tasks/tocomplet/{id} - Atualiza o estatus de completo de uma tarefa</li>
+        <li><strong>DELETE</strong> /tasks/{id} - Deleta uma tarefa</li>
+    </ul>
+
+    <p>PS. Caso você tenha algum problema fazendo requisições para api enquanto ela estiver sendo exposta pelo ngrok recomendo que adicione ao cabeçalho da requisição</p>
+    <pre><code>'ngrok-skip-browser-warning': 'true'</code></pre>
+
+    <p>Exemplo de corpo da requisição:</p>
+    <pre><code>
+        {
+		"title": "Dormir",
+		"description": "8 horas de sono",
+		"completed": 0
+        }
+    </code></pre>
+</body>
+</html>
