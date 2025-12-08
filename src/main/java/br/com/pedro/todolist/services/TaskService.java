@@ -12,7 +12,7 @@ public class TaskService {
     List<Task> tasks = new ArrayList<>();
 
     public Task createTask(Task newTask){
-        newTask.setId(indice.incrementAndGet());
+        newTask.setId(1);
         tasks.add(newTask);
         return newTask;
     }
