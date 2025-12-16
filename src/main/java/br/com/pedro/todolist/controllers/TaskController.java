@@ -32,24 +32,23 @@ public class TaskController {
     }
 
     @GetMapping("/tasks/{id}")
-    public Task getTask(@PathVariable String id) {
-        return taskService.getTask(Integer.parseInt(id));
+    public Task getTask(@PathVariable Integer id) {
+        return taskService.getTask(id);
     }
 
     @PatchMapping("/tasks/{id}")
-    public Task modifTask(@RequestBody Task newTask, @PathVariable String id) {
-        return taskService.modifTask(newTask, Integer.parseInt(id));
+    public Task modifTask(@RequestBody Task newTask, @PathVariable Integer id) {
+        return taskService.modifTask(newTask, id);
     }
 
     @PatchMapping("/tasks/tocomplet/{id}")
-    public Task completTask(@PathVariable String id) {
-        return taskService.completTask(Integer.parseInt(id));
+    public Task completTask(@PathVariable Integer id) {
+        return taskService.completTask(id);
     }
 
     @GetMapping("/tasks/completed")
-    public List<Task> getCompletedTasks(@RequestParam(defaultValue = "1") String completed) {
-        boolean isCompleted = "1".equals(completed);
-        return taskService.getCompletedTasks(isCompleted);
+    public List<Task> getCompletedTasks(@RequestParam(defaultValue = "1") Boolean completed) {
+        return taskService.getCompletedTasks(completed);
     }
 
 }

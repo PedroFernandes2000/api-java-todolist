@@ -7,7 +7,7 @@ public class Task {
     private String description;
     private Boolean completed;
 
-    public Task(int id, String title, String description, boolean completed) {
+    public Task(Integer id, String title, String description, Boolean completed) {
         this.id = id;
         this.title = title;
         this.description = description;
