@@ -1,5 +1,6 @@
 package br.com.pedro.todolist.services;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -46,7 +47,7 @@ public class TaskServiceTest {
         assertEquals(task.getDescription(), result.getDescription());
         assertEquals(task.getCompleted(), result.getCompleted());
 
-        
+
     }
 
     @Test
@@ -147,6 +148,27 @@ public class TaskServiceTest {
     }
 
 
+    @Test
+    void completosPorCento_naoDeveSerNulo() {
+        // Arrange & Act
+        BigDecimal sut = taskService.completosPorCento();
 
+        // Assert
+        assertNotNull(sut);
+    }
 
+    @Test
+    void completosPorCento_deveRetornarValorCorreto() {
+        // Arrenge
+        taskService.createTask(new Task(null, "","",true));
+        taskService.createTask(new Task(null, "","",false));
+        taskService.createTask(new Task(null, "","",false));
+
+        // Act
+        BigDecimal sut = taskService.completosPorCento();
+
+        // Assert
+        assertEquals(new BigDecimal("33.33"),sut);
+
+    }
 }

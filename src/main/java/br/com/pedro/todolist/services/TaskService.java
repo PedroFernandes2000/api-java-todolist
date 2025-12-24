@@ -1,5 +1,7 @@
 package br.com.pedro.todolist.services;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicLong;
 import org.springframework.stereotype.Service;
@@ -71,5 +73,19 @@ public class TaskService {
             }
         }
         return boolTasks;
+    }
+
+    public BigDecimal completosPorCento() {
+        if (tasks == null || tasks.isEmpty()) {
+            return BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
+        }
+
+        long completos = tasks.stream()
+                .filter(task -> Boolean.TRUE.equals(task.getCompleted()))
+                .count();
+
+        return BigDecimal.valueOf(completos)
+                .multiply(BigDecimal.valueOf(100))
+                .divide(BigDecimal.valueOf(tasks.size()), 2, RoundingMode.HALF_UP);
     }
 }

@@ -12,6 +12,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
+import java.math.BigDecimal;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -168,7 +169,7 @@ public class TaskControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.completed", is(true)));
     }
-    
+
     // ============================================
     // TESTE: getCompletedTasks (GET /tasks/completed)
     // ============================================
@@ -264,4 +265,44 @@ public class TaskControllerTest {
                 .andExpect(jsonPath("$.description", is("Nova descrição")))
                 .andExpect(jsonPath("$.title", is("Estudar Java"))); // Título não mudou
     }
+
+    @Test
+    void getCompletosPorCentos_deveArredondarCorretamente() throws Exception {
+        // Arrange
+        BigDecimal roundedPercentage = new BigDecimal("33.33");
+
+        when(taskService.completosPorCento()).thenReturn(roundedPercentage);
+        when(taskService.getAllTasks()).thenReturn(Arrays.asList(
+                new Task(1, "T1", "D1", true),
+                new Task(2, "T2", "D2", false),
+                new Task(3, "T3", "D3", false)
+        ));
+
+        // Act & Assert
+        mockMvc.perform(get("/tasks/status"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.completedTasks", is(1)))
+                .andExpect(jsonPath("$.formatted", is("33,33%")))
+                .andExpect(jsonPath("$.percentage", is(33.33)))
+                .andExpect(jsonPath("$.totalTasks", is(3)));
+    }
+
+    @Test
+    void getCompletosPorCentos_comListaVazia() throws Exception {
+        // Arrange
+        when(taskService.completosPorCento())
+                .thenReturn(new BigDecimal("0.00"));
+
+        when(taskService.getAllTasks())
+                .thenReturn(List.of());
+
+        // Act & Assert
+        mockMvc.perform(get("/tasks/status"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.completedTasks").value(0))
+                .andExpect(jsonPath("$.formatted").value("0,00%"))
+                .andExpect(jsonPath("$.percentage").value(0.0))
+                .andExpect(jsonPath("$.totalTasks").value(0));
+    }
+
 }
