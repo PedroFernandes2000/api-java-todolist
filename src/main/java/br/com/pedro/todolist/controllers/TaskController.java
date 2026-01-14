@@ -2,7 +2,13 @@ package br.com.pedro.todolist.controllers;
 
 import br.com.pedro.todolist.models.Task;
 import br.com.pedro.todolist.services.TaskService;
+
+import java.math.BigDecimal;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -32,24 +38,41 @@ public class TaskController {
     }
 
     @GetMapping("/tasks/{id}")
-    public Task getTask(@PathVariable String id) {
-        return taskService.getTask(Integer.parseInt(id));
+    public Task getTask(@PathVariable Integer id) {
+        return taskService.getTask(id);
     }
 
     @PatchMapping("/tasks/{id}")
-    public Task modifTask(@RequestBody Task newTask, @PathVariable String id) {
-        return taskService.modifTask(newTask, Integer.parseInt(id));
+    public Task modifTask(@RequestBody Task newTask, @PathVariable Integer id) {
+        return taskService.modifTask(newTask, id);
     }
 
     @PatchMapping("/tasks/tocomplet/{id}")
-    public Task completTask(@PathVariable String id) {
-        return taskService.completTask(Integer.parseInt(id));
+    public Task completTask(@PathVariable Integer id) {
+        return taskService.completTask(id);
     }
 
     @GetMapping("/tasks/completed")
-    public List<Task> getCompletedTasks(@RequestParam(defaultValue = "1") String completed) {
-        boolean isCompleted = "1".equals(completed);
-        return taskService.getCompletedTasks(isCompleted);
+    public List<Task> getCompletedTasks(@RequestParam(defaultValue = "1") Boolean completed) {
+        return taskService.getCompletedTasks(completed);
+    }
+
+    @GetMapping("/tasks/status")
+    public ResponseEntity<Map<String, Object>> getCompletosPorCentos() {
+        BigDecimal percentage = taskService.completosPorCento();
+
+        Map<String, Object> response = new HashMap<>();
+        response.put("percentage", percentage);
+        response.put("formatted", String.format("%.2f%%", percentage));
+        response.put("totalTasks", taskService.getAllTasks().size());
+
+
+        long completedCount = taskService.getAllTasks().stream()
+                .filter(Task::getCompleted)
+                .count();
+        response.put("completedTasks", completedCount);
+
+        return ResponseEntity.ok(response);
     }
 
 }
